@@ -83,6 +83,8 @@ def surface_rt_module_rprovides(d):
         'kernel-module-ip-tables', 'kernel-module-iptable-filter', 'kernel-module-iptable-nat',
         'kernel-module-tun', 'kernel-module-bridge', 'kernel-module-veth',
         'kernel-module-nfnetlink', 'kernel-module-ipt-masquerade',
+        # RPi/WebOS peripheral service modules (not present on Tegra 3)
+        'kernel-module-spi-bcm2835', 'kernel-module-i2c-dev', 'kernel-module-spidev',
     ])
     return ' '.join(sorted(names))
 
