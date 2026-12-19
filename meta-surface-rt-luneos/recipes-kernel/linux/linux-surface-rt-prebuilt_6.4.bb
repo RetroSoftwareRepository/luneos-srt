@@ -141,7 +141,13 @@ KERNEL_VERSION = "${KERNEL_RELEASE}"
 
 # Skip QA checks that don't apply to prebuilt kernel/modules
 INSANE_SKIP:${PN} += "already-stripped arch buildpaths"
-INSANE_SKIP:${PN}-modules += "already-stripped arch buildpaths"
+INSANE_SKIP:${PN}-modules += "already-stripped arch buildpaths ldflags textrel"
+
+# Prebuilt binaries: don't let OE strip/split debug info (we intentionally
+# don't depend on the cross toolchain and the .ko files are already built).
+INHIBIT_PACKAGE_STRIP = "1"
+INHIBIT_PACKAGE_DEBUG_SPLIT = "1"
+INHIBIT_SYSROOT_STRIP = "1"
 
 # Also deploy artifacts for WIC / boot partition consumers
 inherit deploy
