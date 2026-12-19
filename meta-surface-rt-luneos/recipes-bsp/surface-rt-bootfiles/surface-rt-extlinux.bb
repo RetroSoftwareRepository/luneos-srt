@@ -5,13 +5,13 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda
 
 SRC_URI = "file://extlinux.conf"
 
-S = "${WORKDIR}"
+S = "${UNPACKDIR}"
 
 inherit allarch
 
 do_install() {
     install -d ${D}/boot/extlinux
-    install -m 0644 ${WORKDIR}/extlinux.conf ${D}/boot/extlinux/extlinux.conf
+    install -m 0644 ${UNPACKDIR}/extlinux.conf ${D}/boot/extlinux/extlinux.conf
 }
 
 FILES:${PN} = "/boot/extlinux/extlinux.conf"
