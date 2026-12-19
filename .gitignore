@@ -1,0 +1,20 @@
+# OpenEmbedded / BitBake build outputs
+build/
+tmp/
+sstate-cache/
+downloads/
+bitbake-cookerdaemon.log
+
+# Local OE config
+conf/local.conf
+conf/bblayers.conf
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+
+# Do NOT ignore prebuilt/ — it contains the Surface RT kernel/DTB/modules/firmware
+# intentionally kept as part of this port.

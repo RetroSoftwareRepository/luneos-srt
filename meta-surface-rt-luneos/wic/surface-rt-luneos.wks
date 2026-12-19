@@ -1,0 +1,18 @@
+# Wic kickstart for Microsoft Surface RT (LuneOS)
+#
+# Produces a simple 2-partition image:
+#  - boot:  vfat, contains zImage + DTBs + extlinux.conf
+#  - root:  ext4, LuneOS root filesystem
+#
+# This layout is suitable for SD card boot or for writing the rootfs to eMMC
+# partitions when using the Open Surface RT U-Boot flow. Adjust --ondisk and
+# root= in extlinux.conf for your target (eMMC vs SD).
+#
+# NOTE: The Surface RT uses NVIDIA Tegra proprietary partitioning on internal
+# eMMC when booting the stock boot chain. For mainline/U-Boot based booting,
+# follow the Open Surface RT docs and deploy the kernel/rootfs as instructed.
+
+part /boot --source bootimg-partition --ondisk mmcblk0 --fstype=vfat --label LUNEOS_BOOT --active --align 4096 --size 128
+part /     --source rootfs             --ondisk mmcblk0 --fstype=ext4 --label LUNEOS_ROOT --align 4096
+
+bootloader --ptable gpt

@@ -1,0 +1,12 @@
+# Placeholder defconfig for linux-surface-rt.
+#
+# The linux-surface-rt_6.4.bb recipe uses `tegra_defconfig` from the kernel
+# source tree as the base and then applies required config options in do_configure().
+#
+# If you prefer a fully pinned defconfig, replace this file with the output of:
+#   make ARCH=arm tegra_defconfig
+#   # (then apply options from Open Surface RT configure-and-build docs)
+#   make ARCH=arm savedefconfig
+#   cp defconfig <this-file>
+#
+# See docs/BUILDING.md for details.
