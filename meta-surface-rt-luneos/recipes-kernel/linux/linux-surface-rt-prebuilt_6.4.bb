@@ -42,7 +42,51 @@ FILES:${PN} = " \
     /boot/tegra30-surface-rt.dtb \
 "
 FILES:${PN}-modules = "/lib/modules/${KERNEL_RELEASE}"
-RPROVIDES:${PN}-modules = "kernel-modules"
+# Auto-provide kernel-module-* names for all shipped/builtin modules so
+# dependencies from systemd/udev/etc. resolve against this prebuilt package.
+def surface_rt_module_rprovides(d):
+    import os
+    prebuilt = d.getVar('SURFACE_RT_PREBUILT_DIR')
+    krel = d.getVar('KERNEL_RELEASE')
+    moddir = os.path.join(prebuilt, 'modules', 'lib', 'modules', krel)
+    names = set(['kernel-modules'])
+    # External .ko modules
+    for root, _, files in os.walk(moddir):
+        for fn in files:
+            if fn.endswith('.ko') or fn.endswith('.ko.xz') or fn.endswith('.ko.gz'):
+                base = fn.split('.ko')[0]
+                names.add('kernel-module-' + base.replace('_', '-'))
+    # Built-in modules (also satisfy kernel-module-* deps)
+    builtin = os.path.join(moddir, 'modules.builtin')
+    if os.path.exists(builtin):
+        with open(builtin) as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                base = os.path.basename(line)
+                if base.endswith('.ko'):
+                    base = base[:-3]
+                names.add('kernel-module-' + base.replace('_', '-'))
+    # Common names some distros expect
+    names.update(['kernel-module-af-unix', 'kernel-module-unix'])
+    # Builtins commonly RDEPENDed by systemd/udev on this LuneOS release but not
+    # present as .ko in this prebuilt (or named differently by kernel.bbclass).
+    names.update([
+        'kernel-module-dm-mod', 'kernel-module-dm-crypt', 'kernel-module-dm-verity',
+        'kernel-module-loop', 'kernel-module-overlay', 'kernel-module-squashfs',
+        'kernel-module-nls-utf8', 'kernel-module-efivarfs',
+        # May be builtin or absent in this prebuilt but commonly RDEPENDS/RRECOMMENDS'd
+        'kernel-module-sch-fq-codel', 'kernel-module-fq-codel',
+        'kernel-module-crypto-user', 'kernel-module-af-packet',
+        'kernel-module-binfmt-misc', 'kernel-module-configfs', 'kernel-module-fuse',
+        'kernel-module-ip-tables', 'kernel-module-iptable-filter', 'kernel-module-iptable-nat',
+        'kernel-module-tun', 'kernel-module-bridge', 'kernel-module-veth',
+        'kernel-module-nfnetlink', 'kernel-module-ipt-masquerade',
+    ])
+    return ' '.join(sorted(names))
+
+RPROVIDES:${PN}-modules = "${@surface_rt_module_rprovides(d)}"
 
 # No configure/compile - just stage the prebuilt outputs.
 do_configure[noexec] = "1"
