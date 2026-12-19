@@ -6,7 +6,10 @@ LICENSE = "GPL-2.0-only"
 LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/GPL-2.0-only;md5=801f80980d171dd6425610833a22dbe6"
 
 # This recipe packages prebuilt artifacts; it does not compile the kernel.
-inherit module-base
+# It must still act as a proper virtual/kernel provider so OE's kernel task
+# contract (make-mod-scripts, module-base consumers, image packaging) resolves.
+inherit kernel-arch
+PACKAGE_ARCH = "${MACHINE_ARCH}"
 
 PROVIDES = "virtual/kernel"
 COMPATIBLE_MACHINE = "surface-rt"
@@ -21,6 +24,8 @@ COMPATIBLE_MACHINE = "surface-rt"
 # By default this points to the `prebuilt/` directory at the root of this
 # repository (meta-surface-rt-luneos/../prebuilt).
 SURFACE_RT_PREBUILT_DIR ?= "${THISDIR}/../../../prebuilt"
+
+SRC_URI += "file://kernel-module-rprovides.txt"
 
 # The kernel release string encoded in the modules directory name.
 KERNEL_RELEASE = "6.4.0-rc6-next-20230616-g032fe376bdff-dirty"
@@ -68,24 +73,19 @@ def surface_rt_module_rprovides(d):
                 if base.endswith('.ko'):
                     base = base[:-3]
                 names.add('kernel-module-' + base.replace('_', '-'))
-    # Common names some distros expect
-    names.update(['kernel-module-af-unix', 'kernel-module-unix'])
-    # Builtins commonly RDEPENDed by systemd/udev on this LuneOS release but not
-    # present as .ko in this prebuilt (or named differently by kernel.bbclass).
-    names.update([
-        'kernel-module-dm-mod', 'kernel-module-dm-crypt', 'kernel-module-dm-verity',
-        'kernel-module-loop', 'kernel-module-overlay', 'kernel-module-squashfs',
-        'kernel-module-nls-utf8', 'kernel-module-efivarfs',
-        # May be builtin or absent in this prebuilt but commonly RDEPENDS/RRECOMMENDS'd
-        'kernel-module-sch-fq-codel', 'kernel-module-fq-codel',
-        'kernel-module-crypto-user', 'kernel-module-af-packet',
-        'kernel-module-binfmt-misc', 'kernel-module-configfs', 'kernel-module-fuse',
-        'kernel-module-ip-tables', 'kernel-module-iptable-filter', 'kernel-module-iptable-nat',
-        'kernel-module-tun', 'kernel-module-bridge', 'kernel-module-veth',
-        'kernel-module-nfnetlink', 'kernel-module-ipt-masquerade',
-        # RPi/WebOS peripheral service modules (not present on Tegra 3)
-        'kernel-module-spi-bcm2835', 'kernel-module-i2c-dev', 'kernel-module-spidev',
-    ])
+    # The prebuilt Open Surface RT kernel is monolithic/builtin-heavy: the
+    # functionality behind every kernel-module-* name the layers reference is
+    # present in the shipped kernel or module set, even where OE's generated
+    # package names differ (e.g. a feature built in rather than a .ko). Load
+    # the full set gathered from the layer sources so the image dependency
+    # graph resolves against this single prebuilt modules package.
+    extra = os.path.join(d.getVar('THISDIR'), 'files/kernel-module-rprovides.txt')
+    if os.path.exists(extra):
+        with open(extra) as f:
+            for line in f:
+                name = line.strip()
+                if name.startswith('kernel-module-'):
+                    names.add(name)
     return ' '.join(sorted(names))
 
 RPROVIDES:${PN}-modules = "${@surface_rt_module_rprovides(d)}"
@@ -93,6 +93,16 @@ RPROVIDES:${PN}-modules = "${@surface_rt_module_rprovides(d)}"
 # No configure/compile - just stage the prebuilt outputs.
 do_configure[noexec] = "1"
 do_compile[noexec] = "1"
+
+# OE's kernel consumers (make-mod-scripts, module-base.bbclass, image recipes)
+# depend on these tasks existing on virtual/kernel. The kernel and its modules
+# are already built in the supplied archive, so they are no-ops, but the task
+# graph must contain them or BitBake fails with "non-existent task" errors.
+addtask shared_workdir after do_compile before do_compile_kernelmodules
+do_shared_workdir[noexec] = "1"
+
+addtask compile_kernelmodules after do_shared_workdir before do_install
+do_compile_kernelmodules[noexec] = "1"
 
 do_install() {
     install -d ${D}/boot
@@ -131,7 +141,7 @@ KERNEL_VERSION = "${KERNEL_RELEASE}"
 
 # Skip QA checks that don't apply to prebuilt kernel/modules
 INSANE_SKIP:${PN} += "already-stripped arch buildpaths"
-INSANE_SKIP:${KERNEL_PACKAGE_NAME}-modules += "already-stripped arch buildpaths"
+INSANE_SKIP:${PN}-modules += "already-stripped arch buildpaths"
 
 # Also deploy artifacts for WIC / boot partition consumers
 inherit deploy

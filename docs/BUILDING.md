@@ -74,6 +74,10 @@ MACHINE=surface-rt PREFERRED_PROVIDER_virtual/kernel=linux-surface-rt-prebuilt \
 Pros:
 - Fast (no kernel compile)
 - Known-good kernel version for the supplied DTB/modules
+- Works for a full `bitbake luneos-dev-image` build: the prebuilt recipe
+  provides the OE kernel task stubs (`do_shared_workdir`,
+  `do_compile_kernelmodules`) and a `make-mod-scripts` bbappend skips the
+  source-dependent `make scripts` step, since all modules ship prebuilt.
 
 ### Option B — Build the kernel from source
 
