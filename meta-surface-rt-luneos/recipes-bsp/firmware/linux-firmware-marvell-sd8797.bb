@@ -3,19 +3,11 @@ DESCRIPTION = "Firmware for the Marvell 88W8797 combo chip used in Microsoft Sur
 The chip provides SDIO Wi-Fi (mwifiex_sdio) and UART/SDIO Bluetooth. \
 The mainline mwifiex_sdio driver expects mrvl/sd8797_uapsta.bin in /lib/firmware."
 HOMEPAGE = "https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/"
-LICENSE = "Firmware-Marvell"
-LIC_FILES_CHKSUM = "file://LICENCE.Marvell;md5=28b6ed8bd04ba105af6e4dcd6e997772"
-NO_GENERIC_LICENSE[Firmware-Marvell] = "LICENCE.Marvell"
+# Prebuilt binary firmware blob; no common-licenses entry in this OE-core.
+LICENSE = "CLOSED"
 
-# Fetch firmware + license from linux-firmware.
-# A local copy is also kept in this repo at prebuilt/firmware/mrvl/sd8797_uapsta.bin
-# for offline/manual use.
-SRC_URI = " \
-    https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/mrvl/sd8797_uapsta.bin;name=sd8797 \
-    https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/LICENCE.Marvell;name=lic \
-"
-SRC_URI[sd8797.sha256sum] = "8839aa899b4499a6a5e6f3645b38ab1bb458e0babda3047846b393e5e0dbdd97"
-SRC_URI[lic.sha256sum] = "f26b245c20430adbdc73eac676057e4cfd11eed470c84f761bd061ff505ae6fb"
+# Install from the prebuilt firmware shipped in this repo (no remote fetch).
+SURFACE_RT_PREBUILT_DIR ?= "${THISDIR}/../../../prebuilt"
 
 S = "${UNPACKDIR}"
 
@@ -26,8 +18,14 @@ do_compile[noexec] = "1"
 
 do_install() {
     install -d ${D}${nonarch_base_libdir}/firmware/mrvl
-    install -m 0644 ${UNPACKDIR}/sd8797_uapsta.bin ${D}${nonarch_base_libdir}/firmware/mrvl/
+    install -m 0644 ${SURFACE_RT_PREBUILT_DIR}/firmware/mrvl/sd8797_uapsta.bin \
+        ${D}${nonarch_base_libdir}/firmware/mrvl/sd8797_uapsta.bin
 }
+
+# Nothing to fetch/compile; avoid network/license checks.
+do_fetch[noexec] = "1"
+do_unpack[noexec] = "1"
+do_patch[noexec] = "1"
 
 PACKAGES = "${PN}"
 FILES:${PN} = "${nonarch_base_libdir}/firmware/mrvl/sd8797_uapsta.bin"

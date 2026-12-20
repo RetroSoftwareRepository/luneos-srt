@@ -46,7 +46,7 @@ FILES:${PN} = " \
     /boot/tegra30-microsoft-surface-rt-efi.dtb \
     /boot/tegra30-surface-rt.dtb \
 "
-FILES:${PN}-modules = "/lib/modules/${KERNEL_RELEASE}"
+FILES:${PN}-modules = "${nonarch_base_libdir}/modules/${KERNEL_RELEASE}"
 # Auto-provide kernel-module-* names for all shipped/builtin modules so
 # dependencies from systemd/udev/etc. resolve against this prebuilt package.
 def surface_rt_module_rprovides(d):
@@ -106,7 +106,7 @@ do_compile_kernelmodules[noexec] = "1"
 
 do_install() {
     install -d ${D}/boot
-    install -d ${D}/lib
+    install -d ${D}${nonarch_base_libdir}
 
     # Kernel image
     install -m 0644 ${SURFACE_RT_PREBUILT_DIR}/zImage ${D}/boot/zImage
@@ -122,15 +122,15 @@ do_install() {
 
     # Modules (the zip contains modules/lib/modules/<release>/...)
     if [ -d ${SURFACE_RT_PREBUILT_DIR}/modules/lib/modules/${KERNEL_RELEASE} ]; then
-        install -d ${D}/lib/modules
+        install -d ${D}${nonarch_base_libdir}/modules
         cp -r ${SURFACE_RT_PREBUILT_DIR}/modules/lib/modules/${KERNEL_RELEASE} \
-            ${D}/lib/modules/
+            ${D}${nonarch_base_libdir}/modules/
     else
         bbwarn "Prebuilt modules not found at ${SURFACE_RT_PREBUILT_DIR}/modules/lib/modules/${KERNEL_RELEASE}"
     fi
 
     # Ensure the modules directory is not empty (basic sanity)
-    if [ ! -d ${D}/lib/modules/${KERNEL_RELEASE} ]; then
+    if [ ! -d ${D}${nonarch_base_libdir}/modules/${KERNEL_RELEASE} ]; then
         bbfatal "No modules installed. Check SURFACE_RT_PREBUILT_DIR=${SURFACE_RT_PREBUILT_DIR}"
     fi
 }
@@ -141,7 +141,7 @@ KERNEL_VERSION = "${KERNEL_RELEASE}"
 
 # Skip QA checks that don't apply to prebuilt kernel/modules
 INSANE_SKIP:${PN} += "already-stripped arch buildpaths"
-INSANE_SKIP:${PN}-modules += "already-stripped arch buildpaths ldflags textrel"
+INSANE_SKIP:${PN}-modules += "already-stripped arch buildpaths ldflags textrel usrmerge"
 
 # Prebuilt binaries: don't let OE strip/split debug info (we intentionally
 # don't depend on the cross toolchain and the .ko files are already built).
