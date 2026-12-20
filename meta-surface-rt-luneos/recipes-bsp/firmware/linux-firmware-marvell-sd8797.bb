@@ -4,13 +4,18 @@ The chip provides SDIO Wi-Fi (mwifiex_sdio) and UART/SDIO Bluetooth. \
 The mainline mwifiex_sdio driver expects mrvl/sd8797_uapsta.bin in /lib/firmware."
 HOMEPAGE = "https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/"
 LICENSE = "Firmware-Marvell"
-LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/Firmware-Marvell;md5=28b6c07bd8b3bfe66cd0e0a0d46b96f3"
+LIC_FILES_CHKSUM = "file://LICENCE.Marvell;md5=28b6c07bd8b3bfe66cd0e0a0d46b96f3"
+NO_GENERIC_LICENSE[Firmware-Marvell] = "LICENCE.Marvell"
 
-# Fetch the single firmware file directly from linux-firmware.
+# Fetch firmware + license from linux-firmware.
 # A local copy is also kept in this repo at prebuilt/firmware/mrvl/sd8797_uapsta.bin
 # for offline/manual use.
-SRC_URI = "https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/mrvl/sd8797_uapsta.bin;name=sd8797"
+SRC_URI = " \
+    https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/mrvl/sd8797_uapsta.bin;name=sd8797 \
+    https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/LICENCE.Marvell;name=lic \
+"
 SRC_URI[sd8797.sha256sum] = "8839aa899b4499a6a5e6f3645b38ab1bb458e0babda3047846b393e5e0dbdd97"
+SRC_URI[lic.sha256sum] = "65cc543c2c088de61e103a86bdf5e2bbfcb01ee3f3e593c14d937e56e9652ce9"
 
 S = "${UNPACKDIR}"
 
