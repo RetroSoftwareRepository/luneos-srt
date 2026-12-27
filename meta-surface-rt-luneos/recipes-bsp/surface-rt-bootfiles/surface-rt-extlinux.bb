@@ -7,12 +7,19 @@ SRC_URI = "file://extlinux.conf"
 
 S = "${UNPACKDIR}"
 
-inherit allarch
+inherit allarch deploy
 
 do_install() {
     install -d ${D}/boot/extlinux
     install -m 0644 ${UNPACKDIR}/extlinux.conf ${D}/boot/extlinux/extlinux.conf
 }
+
+do_deploy() {
+    install -d ${DEPLOYDIR}
+    install -m 0644 ${UNPACKDIR}/extlinux.conf ${DEPLOYDIR}/extlinux.conf
+}
+
+addtask deploy after do_install before do_build
 
 FILES:${PN} = "/boot/extlinux/extlinux.conf"
 COMPATIBLE_MACHINE = "surface-rt"
